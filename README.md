@@ -1,4 +1,13 @@
-# BlockRAG: Blockchain-Verified RAG Retrieval System
+# Cryptographic Verification of Retrieved Evidence in Medical RAG Pipelines
+
+Code and evaluation scripts for the paper submitted to ICIP-2027 (Paper ID 3075).
+In the paper, the system is referred to as "the proposed verifier"; in this
+repository it is called **BlockRAG**. See [Reproducing the Paper](#reproducing-the-paper)
+for the command behind each table and result.
+
+---
+
+## BlockRAG: Blockchain-Verified RAG Retrieval System
 
 BlockRAG integrates an immutable **Ethereum smart contract registry (Ganache)** with a **Qdrant vector database** and **Gemini LLM pipeline** to cryptographically verify context integrity before LLM answer synthesis.
 
@@ -21,7 +30,7 @@ docker run -d --name qdrant -p 6333:6333 -v "$(pwd)/qdrant_storage:/qdrant/stora
 uv run uvicorn main:app --reload --port 8000
 
 # Terminal 4: Inngest Background Worker
-npx inngest-cli@latest dev -u http://127.0.0.1:8000/api/inngestnpx
+npx inngest-cli@latest dev -u http://127.0.0.1:8000/api/inngest
 
 # Terminal 5: Streamlit Web UI
 uv run streamlit run app.py
@@ -29,9 +38,9 @@ uv run streamlit run app.py
 
 ---
 
-##  Automated Testing
+## Automated Testing
 
-Run the 35-test suite covering Ganache connectivity, Merkle proofs, dual text/vector hashing, OCR fallback, and pre-cutoff verification:
+Run the test suite covering Ganache connectivity, Merkle proofs, dual text/vector hashing, OCR fallback, and verification before context selection:
 
 ```bash
 uv run pytest -v
