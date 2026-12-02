@@ -1,0 +1,31 @@
+id = 003cd37c-7de1-5b4e-a9f1-c7e80e6c029b
+doc = module1.PDF
+
+#search for chunks
+POST /collections/docs/points/scroll
+{
+  "limit": 10,
+  "with_payload": true
+}
+
+#print particular chunk
+POST /collections/docs/points
+{
+  "ids": [
+    "003cd37c-7de1-5b4e-a9f1-c7e80e6c029b"
+  ],
+  "with_payload": true,
+  "with_vector": true
+}
+
+
+#tamper the chunk
+POST /collections/docs/points/payload
+{
+  "points": ["003cd37c-7de1-5b4e-a9f1-c7e80e6c029b"],
+  "payload": {
+    "child_text": "MANUALLY TWEAKED PAYLOAD TEXT"
+  }
+}
+
+"child_text":"Using the binomial expansion for (1 - wz-1)-1, we may rewrite the closed-loop operator\nof the system as\n(19)\nHence, substituting Eq. (19) into (18), we get\n(20)\nwhere again we have included square brackets to emphasize the fact that z-1 is an op-\nerator. In particular, from the definition of z-1, we have\n(21)\nwhere xj(n - l) is a sample of the input signal delayed by l time units."

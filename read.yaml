@@ -1,0 +1,57 @@
+# BlockRAG System Execution & Demonstration Guide
+
+# -----------------------------------------------------------------------------
+# STEP 1: START CORE SERVICES & INFRASTRUCTURE
+# -----------------------------------------------------------------------------
+services:
+  1_ganache_blockchain:
+    description: "Launch deterministic local Ethereum/Ganache node"
+    command: "ganache --deterministic --db ./ganache_data --host 127.0.0.1 --port 8545"
+
+  2_qdrant_vector_db:
+    description: "Start Qdrant Vector Database container"
+    command: "docker run -d --name qdrant -p 6333:6333 -v \"$(pwd)/qdrant_storage:/qdrant/storage\" qdrant/qdrant:v1.20.2"
+
+  3_fastapi_backend:
+    description: "Start FastAPI app server on port 8000"
+    command: "uv run uvicorn main:app --reload --port 8000"
+
+  4_inngest_orchestrator:
+    description: "Start Inngest background dev server"
+    command: "npx inngest-cli@latest dev -u http://127.0.0.1:8000/api/inngest"
+
+  5_streamlit_frontend:
+    description: "Start Streamlit user interface"
+    command: "uv run streamlit run app.py"
+
+# -----------------------------------------------------------------------------
+# STEP 2: VERIFICATION & TESTING COMMANDS
+# -----------------------------------------------------------------------------
+verification:
+  run_full_test_suite:
+    description: "Run all 35 unit and integration tests (Ganache, Merkle, OCR, Verifier)"
+    command: "uv run pytest -v"
+
+  deploy_integrity_contract:
+    description: "Deploy/verify IntegrityRegistry.sol smart contract on Ganache"
+    command: "uv run python scripts/deploy_contract.py"
+
+# -----------------------------------------------------------------------------
+# STEP 3: DEMONSTRATE BLOCKCHAIN & RAG PIPELINE
+# -----------------------------------------------------------------------------
+demonstration:
+  1_ingest_document:
+    description: "Ingest a document, compute dual Merkle hashes, and commit root on-chain"
+    command: "uv run python -c \"from main import run_ingest_pdf; res = run_ingest_pdf('scratch/security_demo.pdf', source_id='demo_doc.pdf'); print(f'Ingested chunks: {res.ingested}')\""
+
+  2_read_blockchain_commitment:
+    description: "Query Ganache smart contract directly to verify recorded Merkle root"
+    command: "uv run python -c \"from integrity.contract import get_commitment; c = get_commitment('doc_demo_doc.pdf', version=1); print(f'On-Chain Merkle Root: {c.merkle_root}\\nVersion: {c.version}\\nCommitted at: {c.timestamp}')\""
+
+  3_live_tamper_attack_demo:
+    description: "Demonstrate live direct Qdrant mutation and immediate blockchain tamper isolation"
+    command: "uv run python scratch/manual_tamper_demo.py"
+
+  4_multi_candidate_replacement_demo:
+    description: "Verify tampered top candidate is excluded before cutoff and replaced by clean candidate"
+    command: "uv run python scratch/multi_candidate_replacement_demo.py"
